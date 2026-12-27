@@ -8,7 +8,7 @@ class CreateBudegt(BaseModel):
     category_id: int
     category_id: int | None = None
 
-class ResponseBudget(BaseModel):
+class BudgetResponse(BaseModel):
     id:int
     amount = Decimal
     month = int

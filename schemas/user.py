@@ -5,8 +5,8 @@ class CreateUser(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
 
-class Userresponse(BaseModel):
-    id:str
+class UserResponse(BaseModel):
+    id:int
     username:str
     email: str
 
