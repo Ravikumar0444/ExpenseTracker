@@ -3,7 +3,7 @@ from database.models import Users
 import os
 from dotenv import load_dotenv
 from datetime import datetime , timedelta , timezone
-from jose import jwt
+from jose import jwt , JWTError
 
 load_dotenv()
 
@@ -22,7 +22,7 @@ def hashed_password(password:str):
 def authenticate_user(username: str , password:str , db):
     user = db.query(Users).filter(username == Users.username).first()
     if not user:
-        raise False
+        return False
     if not bcrypt_context.verify(password , user.hashed_password):
         return False
 
@@ -37,7 +37,17 @@ def create_access_token(username: str , user_id: int):
 
     return jwt.encode(payload , SECRET_KEY , algorithm=ALGORITHM)
 
+def verify_access_token(token : str):
+    try:
+        payload = jwt.decode(token , SECRET_KEY , algorithms=[ALGORITHM])
 
+        username = payload.get("sub")
+        user_id = payload.get("id")
 
+        if username is None or user_id is None:
+            return None
+        
+        return {'username' : username , 'id':user_id}
 
-
+    except JWTError:
+        return None

@@ -4,13 +4,15 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from database.models import Users
 from schemas.user import CreateUser , UserResponse
-from services.auth_services import hashed_password , authenticate_user , create_access_token
-from fastapi.security import OAuth2PasswordRequestForm
+from services.auth_services import hashed_password , authenticate_user , create_access_token , verify_access_token
+from fastapi.security import OAuth2PasswordRequestForm , OAuth2PasswordBearer
 
 router = APIRouter(
     prefix = '/auth',
     tags = ['Auth']
 )
+
+oauth_bearer = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 db_dependency = Annotated[Session , Depends(get_db)]
 
@@ -67,4 +69,19 @@ async def login_user( form_data : Annotated[OAuth2PasswordRequestForm , Depends(
      return {'access_token':token , 'token_type':'bearer'}
 
 
-     
+def get_current_user(token : Annotated[str ,Depends(oauth_bearer)],
+                     db : db_dependency
+                     ):
+     token_data = verify_access_token(token)
+
+     if token_data is None:
+          raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                              detail='Invalid or Expire token',
+                              headers={'WWW-Authenticate' : 'Bearer'}
+                              )
+     user = db.query(Users).filter(Users.id == token_data["id"]).first()
+
+     if user is None:
+          raise HTTPException(status_code=401,
+                              detail='User not found')
+     return user
