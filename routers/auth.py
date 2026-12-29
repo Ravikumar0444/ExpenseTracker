@@ -4,7 +4,8 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from database.models import Users
 from schemas.user import CreateUser , UserResponse
-from services.auth_services import hashed_password
+from services.auth_services import hashed_password , authenticate_user , create_access_token
+from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter(
     prefix = '/auth',
@@ -46,3 +47,24 @@ async def create_user(db : db_dependency ,
 
     return create_user_model
 
+@router.post("/login")
+async def login_user( form_data : Annotated[OAuth2PasswordRequestForm , Depends()] ,
+                     db : db_dependency
+                     ):
+     find_user = db.query(Users).filter(Users.username == form_data.username).first()
+     if not find_user:
+          raise HTTPException(status_code= 401 , 
+                              detail = 'Invalid username or password')
+     
+     user = authenticate_user(form_data.username , form_data.password , db)
+
+     if not user:
+          raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                              detail='Could not validate users.')
+     
+     token = create_access_token(user.username , user.id)
+
+     return {'access_token':token , 'token_type':'bearer'}
+
+
+     
