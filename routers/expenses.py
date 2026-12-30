@@ -80,7 +80,23 @@ async def update_expense(db : db_dependency ,
 
     return expense
     
-    
+@router.delete("/{expense_id}")
+async def delete_expense(db : db_dependency ,
+                         user : user_dependency,
+                         expense_id : int):
+    if user is None:
+        raise HTTPException(status_code=401 ,
+                            detail='Authentication failed')
+    expense = db.query(Expenses).filter(Expenses.id == expense_id , Expenses.user_id == user.id).first()
+
+    if expense is None:
+        raise HTTPException(status_code=404 , 
+                            detail='Expense not found')
+    db.delete(expense)
+    db.commit()
+
+    return {"message": "Expense deleted successfully"}
+
 
     
                        
