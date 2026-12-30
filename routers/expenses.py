@@ -39,7 +39,19 @@ async def get_all_expense(db : db_dependency ,
                             detail='Authentication failed')
     return db.query(Expenses).filter(Expenses.user_id == user.id).all()
 
+@router.get("/{expense_id}" , status_code=status.HTTP_200_OK)
+async def get_specific_expense(db : db_dependency,
+                               user : user_dependency ,
+                               expense_id : int):
+    if user is None:
+        raise HTTPException(status_code=401 ,
+                            detail='Authentication failed')
+    expense = db.query(Expenses).filter(Expenses.user_id == user.id , Expenses.id == expense_id).first()
 
+    if expense is None:
+        raise HTTPException(status_code = 404 , 
+                            detail='Expense not found')
+    return expense
 
     
     
