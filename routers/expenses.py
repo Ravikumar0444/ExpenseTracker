@@ -53,6 +53,32 @@ async def get_specific_expense(db : db_dependency,
                             detail='Expense not found')
     return expense
 
+
+@router.put("/{expense_id}" , response_model=ExpenseResponse)
+async def update_expense(db : db_dependency , 
+                         user : user_dependency ,
+                         expense_id : int,
+                         expense_request : CreateExpense
+                         ):
+    if user is None:
+        raise HTTPException(status_code=401 , 
+                            detail='Authentication failed')
+    expense = db.query(Expenses).filter(Expenses.user_id == user.id , Expenses.id == expense_id).first()
+
+    if expense is None:
+        raise HTTPException(status_code=404 ,
+                            detail='Expense not found')
+    expense.title = expense_request.title
+    expense.amount = expense_request.amount
+    expense.description = expense_request.description
+    expense.expense_date = expense_request.expense_date
+    expense.category_id = expense_request.category_id
+
+    db.add(expense)
+    db.commit()
+    db.refresh(expense)
+
+    return expense
     
     
 
