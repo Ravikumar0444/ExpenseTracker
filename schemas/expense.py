@@ -7,7 +7,7 @@ class CreateExpense(BaseModel):
     amount: Decimal
     description: str
     expense_date: date 
-    category_id: int
+    category_id: int | None = None
 
 class ExpenseResponse(BaseModel):
     id: int
@@ -15,7 +15,7 @@ class ExpenseResponse(BaseModel):
     amount: Decimal
     description: str
     expense_date: date
-    category_id: int
+    category_id: int | None = None
 
 class Config: 
     from_attributes = True

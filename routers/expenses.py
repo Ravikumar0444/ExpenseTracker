@@ -1,0 +1,37 @@
+from fastapi import APIRouter , Depends , status , HTTPException
+from database.database import get_db
+from routers.auth import get_current_user
+from sqlalchemy.orm import Session
+from typing import Annotated
+from schemas.expense import ExpenseResponse , CreateExpense
+from database.models import Expenses
+
+router = APIRouter(
+    prefix='/expenses',
+    tags=['Expenses']
+)
+
+db_dependency = Annotated[Session , Depends(get_db)] 
+user_dependency = Annotated[dict , Depends(get_current_user)]
+
+@router.post("/" , status_code=status.HTTP_201_CREATED , response_model=ExpenseResponse)
+def create_expense(db : db_dependency , 
+                       user : user_dependency,
+                       create_expense : CreateExpense
+                       ):
+    if user is None:
+        raise HTTPException(status_code = 401 , 
+                            detail='Authentication Failed')
+    new_expense = Expenses(**create_expense.model_dump() , user_id = user.id)    # model_dump() converts your Pydantic schema into a Python dictionary.
+                                                                                        # ** unpacks that dictionary into keyword arguments.
+    db.add(new_expense)
+    db.commit()
+
+    db.refresh(new_expense)
+
+    return new_expense
+    
+    
+
+    
+                       

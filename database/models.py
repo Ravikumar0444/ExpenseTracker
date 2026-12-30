@@ -21,7 +21,7 @@ class Expenses(Base):
     description = Column(String)
     expense_date = Column(Date)
     user_id = Column(Integer , ForeignKey('users.id'))
-    category_id = Column(Integer , ForeignKey('categories.id'))
+    category_id = Column(Integer , ForeignKey('categories.id') , nullable=True)
 
 class Budgets(Base):
     __tablename__ = 'budgets'

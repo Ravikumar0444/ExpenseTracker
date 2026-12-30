@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from database.database import Base , engine
 from database.models import Users , Budgets , Categories , Budgets
-from routers import auth
+from routers import auth , expenses
 
 app = FastAPI()
 
@@ -13,3 +13,4 @@ async def hello():
 
 
 app.include_router(auth.router)
+app.include_router(expenses.router)
