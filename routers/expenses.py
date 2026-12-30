@@ -30,6 +30,17 @@ def create_expense(db : db_dependency ,
     db.refresh(new_expense)
 
     return new_expense
+
+@router.get("/" , status_code=status.HTTP_200_OK)
+async def get_all_expense(db : db_dependency , 
+                          user : user_dependency):
+    if user is None:
+        raise HTTPException(status_code=401 ,
+                            detail='Authentication failed')
+    return db.query(Expenses).filter(Expenses.user_id == user.id).all()
+
+
+
     
     
 
