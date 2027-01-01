@@ -59,3 +59,22 @@ async def update_category(db : db_dependency ,
 
     return user_category
 
+@router.delete('/{category_id}' , status_code= 204)
+async def delete_category(db : db_dependency , 
+                          user : user_dependency ,
+                          category_id : int):
+    if user is None:
+        raise HTTPException(status_code=401 , detail='Authentication failed')
+
+    category = db.query(Categories).filter(Categories.id == category_id , Categories.user_id == user.id).first()
+
+    if not category:
+        raise HTTPException(status_code=404 , detail='Category not found')
+
+    db.query(Expenses).filter(Expenses.category_id == category_id , Expenses.user_id == user.id).update({"category_id":None})
+
+    db.delete(category)
+    db.commit()
+
+    return {"message" : "Category deleted successfully"}
+    
